@@ -164,6 +164,7 @@ select = [
   "I", # isort
   "B", # flake8-bugbear
   "T20", # flake8-print (disallow print statements)
+  "G", # flake8-logging-format (lazy %s interpolation in log calls)
 ]
 
 [tool.ruff.lint.per-file-ignores]
