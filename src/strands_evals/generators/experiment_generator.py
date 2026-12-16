@@ -225,7 +225,7 @@ class ExperimentGenerator(Generic[InputT, OutputT]):
                 context=base_prompt, task_description="", num_topics=num_topics, num_cases=num_cases
             )
         except Exception as e:
-            logger.warning(f"Topic planning failed: {e}. Using single prompt.")
+            logger.warning("error=<%s> | topic planning failed | using single prompt", e)
             return [(base_prompt, num_cases)]
 
         # Distribute cases across topics

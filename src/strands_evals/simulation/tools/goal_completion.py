@@ -93,11 +93,15 @@ def _format_conversation_for_assessment(conversation: list[dict[str, Any]]) -> s
                         content_parts.append(block["text"])
                 content = " ".join(content_parts).strip()
             else:
-                logger.warning(f"Skipping conversation turn {i} with invalid content type: {type(content_raw)}")
+                logger.warning(
+                    "turn=<%s>, content_type=<%s> | skipping conversation turn with invalid content type",
+                    i,
+                    type(content_raw).__name__,
+                )
                 continue
 
             if not role or not content:
-                logger.warning(f"Skipping conversation turn {i} with missing role or content")
+                logger.warning("turn=<%s> | skipping conversation turn with missing role or content", i)
                 continue
 
             formatted_turn = f"{role.upper()}: {content}"

@@ -157,7 +157,7 @@ class StrandsInMemorySessionMapper(SessionMapper):
                 elif operation_name == "invoke_agent":
                     converted_spans.append(self._convert_agent_invocation_span(span, session_id))
             except Exception as e:
-                logger.warning(f"Failed to convert span: {e}")
+                logger.warning("error=<%s> | failed to convert span", e)
 
         # Fix parent_span_id on converted spans that point to skipped intermediaries
         raw_parent_map: dict[str, str | None] = {}
@@ -311,7 +311,7 @@ class StrandsInMemorySessionMapper(SessionMapper):
                     if assistant_content:
                         messages.append(AssistantMessage(content=assistant_content))
             except Exception as e:
-                logger.warning(f"Failed to process event {event.name}: {e}")
+                logger.warning("event=<%s>, error=<%s> | failed to process event", event.name, e)
 
         return messages
 
@@ -341,7 +341,7 @@ class StrandsInMemorySessionMapper(SessionMapper):
                             if output_content:
                                 messages.append(output_content)
             except Exception as e:
-                logger.warning(f"Failed to process inference details event: {e}")
+                logger.warning("error=<%s> | failed to process inference details event", e)
 
         return messages
 
@@ -398,7 +398,7 @@ class StrandsInMemorySessionMapper(SessionMapper):
             return UserMessage(content=content) if content else None
 
         except Exception as e:
-            logger.warning(f"Failed to convert OTEL message: {e}")
+            logger.warning("error=<%s> | failed to convert otel message", e)
             return None
 
     def _convert_tool_execution_span(self, span: ReadableSpan, session_id: str) -> ToolExecutionSpan:
@@ -466,7 +466,7 @@ class StrandsInMemorySessionMapper(SessionMapper):
             tool_names = self._parse_json_attr(span.attributes, "gen_ai.agent.tools")
             available_tools = [ToolConfig(name=name) for name in tool_names]
         except Exception as e:
-            logger.warning(f"Failed to parse available tools: {e}")
+            logger.warning("error=<%s> | failed to parse available tools", e)
 
         if self._use_latest_conventions():
             for event in span.events:
@@ -493,7 +493,7 @@ class StrandsInMemorySessionMapper(SessionMapper):
                                         agent_response = part.get("content", "")
                                         break
                 except Exception as e:
-                    logger.warning(f"Failed to process agent event {event.name}: {e}")
+                    logger.warning("event=<%s>, error=<%s> | failed to process agent event", event.name, e)
         else:
             for event in span.events:
                 try:
@@ -507,7 +507,7 @@ class StrandsInMemorySessionMapper(SessionMapper):
                         msg = event_attributes.get("message", "") if event_attributes else ""
                         agent_response = str(msg)
                 except Exception as e:
-                    logger.warning(f"Failed to process agent event {event.name}: {e}")
+                    logger.warning("event=<%s>, error=<%s> | failed to process agent event", event.name, e)
 
         return AgentInvocationSpan(
             span_info=span_info,

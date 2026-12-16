@@ -56,7 +56,7 @@ class TraceExtractor:
                     text_content = TextContent(text=span.user_prompt)
                     previous_turns.append(UserMessage(content=[text_content]))
                 except (AttributeError, TypeError, ValueError) as e:
-                    logger.warning(f"Failed to create user message: {e}")
+                    logger.warning("error=<%s> | failed to create user message", e)
                     continue
 
                 # Include only tool executions owned by this agent
@@ -73,7 +73,7 @@ class TraceExtractor:
                         ]
                         previous_turns.append(tool_executions)
                     except (AttributeError, TypeError, ValueError) as e:
-                        logger.warning(f"Failed to create tool executions: {e}")
+                        logger.warning("error=<%s> | failed to create tool executions", e)
 
                 trace_input = TraceLevelInput(
                     span_info=span.span_info,
@@ -86,7 +86,7 @@ class TraceExtractor:
                     text_content = TextContent(text=span.agent_response)
                     previous_turns.append(AssistantMessage(content=[text_content]))
                 except (AttributeError, TypeError, ValueError) as e:
-                    logger.warning(f"Failed to create assistant message: {e}")
+                    logger.warning("error=<%s> | failed to create assistant message", e)
 
         return evaluation_inputs
 

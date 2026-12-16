@@ -118,7 +118,7 @@ def _send_to_cloudwatch(
         except cloudwatch_client.exceptions.ResourceAlreadyExistsException:
             pass
         except Exception as e:
-            logger.warning(f"Failed to create log group: {str(e)}")
+            logger.warning("error=<%s> | failed to create log group", e)
 
         # Ensure log stream exists
         try:
@@ -126,7 +126,7 @@ def _send_to_cloudwatch(
         except cloudwatch_client.exceptions.ResourceAlreadyExistsException:
             pass
         except Exception as e:
-            logger.warning(f"Failed to create log stream: {str(e)}")
+            logger.warning("error=<%s> | failed to create log stream", e)
 
         # Get sequence token for the log stream
         sequence_token = None
@@ -137,7 +137,7 @@ def _send_to_cloudwatch(
             if response["logStreams"]:
                 sequence_token = response["logStreams"][0].get("uploadSequenceToken")
         except Exception as e:
-            logger.warning(f"Failed to get sequence token: {str(e)}")
+            logger.warning("error=<%s> | failed to get sequence token", e)
 
         # Get current timestamp
         current_time_ns = time.time_ns()
@@ -206,4 +206,4 @@ def _send_to_cloudwatch(
         cloudwatch_client.put_log_events(**put_log_params)
 
     except Exception as e:
-        logger.warning(f"Failed to send log to CloudWatch: {str(e)}")
+        logger.warning("error=<%s> | failed to send log to cloudwatch", e)

@@ -406,7 +406,7 @@ class OpenInferenceSessionMapper(SessionMapper):
                     if agent_span:
                         converted_spans.append(agent_span)
             except Exception as e:
-                logger.warning(f"Failed to convert span {span.get('span_id', 'unknown')}: {e}")
+                logger.warning("span_id=<%s>, error=<%s> | failed to convert span", span.get("span_id", "unknown"), e)
 
         # In multi-agent LangGraph systems, each nested sub-graph produces its own
         # LangGraph CHAIN span. Keep only the last one (root graph finishes last).
@@ -557,7 +557,7 @@ class OpenInferenceSessionMapper(SessionMapper):
         # Extract user message
         user_contents, system_prompt = self._extract_user_contents(input_messages, span)
         if not user_contents:
-            logger.warning(f"No user contents for span {span.get('span_id')}")
+            logger.warning("span_id=<%s> | no user contents for span", span.get("span_id"))
             return None
 
         user_message = UserMessage(content=user_contents)
@@ -569,7 +569,7 @@ class OpenInferenceSessionMapper(SessionMapper):
         # Extract assistant message
         assistant_contents = self._extract_assistant_contents(output_messages, span)
         if not assistant_contents:
-            logger.warning(f"No assistant contents for span {span.get('span_id')}")
+            logger.warning("span_id=<%s> | no assistant contents for span", span.get("span_id"))
             return None
 
         # Skip spans where assistant only has empty text (no tool calls) —
@@ -701,7 +701,7 @@ class OpenInferenceSessionMapper(SessionMapper):
 
         # Validate required fields
         if not tool_name or tool_parameters is None or tool_output_content is None:
-            logger.warning(f"Missing required fields for tool span {span.get('span_id')}")
+            logger.warning("span_id=<%s> | missing required fields for tool span", span.get("span_id"))
             return None
 
         tool_call = ToolCall(name=tool_name, arguments=tool_parameters or {}, tool_call_id=tool_call_id)
@@ -760,7 +760,7 @@ class OpenInferenceSessionMapper(SessionMapper):
             self._trace_system_prompt_map[trace_id] = span_system_prompt
 
         if not user_prompt:
-            logger.warning(f"No user_prompt for agent span {span.get('span_id')}")
+            logger.warning("span_id=<%s> | no user_prompt for agent span", span.get("span_id"))
             return None
 
         # Surface exception message on errored agent spans so judges see the failure.
@@ -770,7 +770,7 @@ class OpenInferenceSessionMapper(SessionMapper):
                 agent_response = span_status.get("description") or self._exception_message(span) or "error"
 
         if not agent_response:
-            logger.warning(f"No agent_response for agent span {span.get('span_id')}")
+            logger.warning("span_id=<%s> | no agent_response for agent span", span.get("span_id"))
             return None
 
         available_tools = self._extract_tools_from_attributes(attrs) or sorted(

@@ -158,7 +158,7 @@ class CloudWatchLogsParser:
                 "body": record.get("body", {}),
             }
         except Exception as e:
-            logger.warning(f"Failed to normalize event: {e}")
+            logger.warning("error=<%s> | failed to normalize event", e)
             return None
 
     def _normalize_span(self, record: dict) -> dict | None:
@@ -199,7 +199,7 @@ class CloudWatchLogsParser:
                 "span_events": record.get("span_events", []),  # Preserve existing or populate later
             }
         except Exception as e:
-            logger.warning(f"Failed to normalize span: {e}")
+            logger.warning("error=<%s> | failed to normalize span", e)
             return None
 
     def _create_synthetic_span(self, span_id: str, events: list[dict], first_event: dict) -> dict:

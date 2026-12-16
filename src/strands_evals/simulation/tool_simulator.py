@@ -339,9 +339,9 @@ class ToolSimulator:
                 if initial_state_description:
                     state_key = share_state_id or tool_name
                     self.state_registry.initialize_state_via_description(initial_state_description, state_key)
-                    logger.info(f"Initialized state for tool '{tool_name}' with key '{state_key}'")
+                    logger.info("tool_name=<%s>, state_key=<%s> | initialized state for tool", tool_name, state_key)
 
-                logger.info(f"Registered tool: {tool_name}")
+                logger.info("tool_name=<%s> | registered tool", tool_name)
 
             except Exception as e:
                 raise RuntimeError(f"Error registering tool {name or getattr(func, '__name__', 'unknown')}: {e}") from e

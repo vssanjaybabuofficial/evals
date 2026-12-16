@@ -138,7 +138,7 @@ class LangChainOtelSessionMapper(SessionMapper):
                     if agent_span:
                         converted_spans.append(agent_span)
             except Exception as e:
-                logger.warning(f"Failed to convert span {span.get('span_id', 'unknown')}: {e}")
+                logger.warning("span_id=<%s>, error=<%s> | failed to convert span", span.get("span_id", "unknown"), e)
 
         # In multi-agent LangGraph systems, each nested sub-graph (from
         # create_react_agent) produces its own kwargs.name="LangGraph" record
@@ -417,7 +417,7 @@ class LangChainOtelSessionMapper(SessionMapper):
 
         # Validate required fields
         if not tool_name or tool_parameters is None or tool_output_content is None:
-            logger.warning(f"Missing required fields for tool span {span.get('span_id')}")
+            logger.warning("span_id=<%s> | missing required fields for tool span", span.get("span_id"))
             return None
 
         tool_call = ToolCall(name=tool_name, arguments=tool_parameters or {}, tool_call_id=tool_call_id)
@@ -471,7 +471,7 @@ class LangChainOtelSessionMapper(SessionMapper):
                         agent_response = self._get_last_message_text(outputs["messages"])
 
         if user_query is None or agent_response is None:
-            logger.warning(f"Missing user_query or agent_response for span {span.get('span_id')}")
+            logger.warning("span_id=<%s> | missing user_query or agent_response for span", span.get("span_id"))
             return None
 
         available_tools = sorted(

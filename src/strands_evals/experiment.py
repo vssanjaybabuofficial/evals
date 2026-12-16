@@ -369,8 +369,10 @@ class Experiment(Generic[InputT, OutputT, ReportT]):
                 if original_exception is None:
                     original_exception = Exception(f"Task execution failed after {_MAX_RETRY_ATTEMPTS} retries")
                 logger.error(
-                    f"Max retry attempts ({_MAX_RETRY_ATTEMPTS}) exceeded for task execution "
-                    f"on case {case_name}. Last error: {str(original_exception)}"
+                    "case=<%s>, max_attempts=<%s>, error=<%s> | max retry attempts exceeded for task execution",
+                    case_name,
+                    _MAX_RETRY_ATTEMPTS,
+                    original_exception,
                 )
                 raise original_exception from e
 
@@ -485,7 +487,7 @@ class Experiment(Generic[InputT, OutputT, ReportT]):
                             label=label,
                         )
                 except Exception as e:
-                    logger.debug(f"Skipping CloudWatch logging: {str(e)}")
+                    logger.debug("error=<%s> | skipping cloudwatch logging", e)
 
                 # Guarded like _get_label above: the verdict is already computed, so a
                 # broken summary hook must not turn a judged case into an evaluator error.
@@ -518,9 +520,11 @@ class Experiment(Generic[InputT, OutputT, ReportT]):
                     f"Evaluator {evaluator.get_name()} failed after {_MAX_RETRY_ATTEMPTS} retries"
                 )
             logger.error(
-                f"Max retry attempts ({_MAX_RETRY_ATTEMPTS}) exceeded for evaluator "
-                f"{evaluator.get_name()} on case {case_name}. "
-                f"Last error: {str(original_exception)}"
+                "evaluator=<%s>, case=<%s>, max_attempts=<%s>, error=<%s> | max retry attempts exceeded for evaluator",
+                evaluator.get_name(),
+                case_name,
+                _MAX_RETRY_ATTEMPTS,
+                original_exception,
             )
             return {
                 "evaluator_name": evaluator.get_name(),
